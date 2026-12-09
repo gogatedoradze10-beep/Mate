@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>უმაღლესი მათემატიკა — საგამოცდო ტესტი</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #151f32;
+      --card-border: #2a3954;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: #f59e0b;
+      --warn-text: #fde68a;
+      --correct-bg: rgba(34, 197, 94, 0.16);
+      --correct-border: #22c55e;
+      --wrong-bg: rgba(239, 68, 68, 0.16);
+      --wrong-border: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding-bottom: 60px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 17, 32, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 12px 16px;
+    }
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    h1 {
+      font-size: 1.12rem;
+      margin: 0;
+      color: var(--accent);
+      letter-spacing: 0.2px;
+    }
+    .stats {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .badge.score { border-color: var(--correct-border); color: #4ade80; }
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    select, button {
+      font-family: inherit;
+      font-size: 0.86rem;
+      border-radius: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent-dark);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    button.mode-btn.active {
+      background: #2563eb;
+      border-color: #60a5fa;
+      font-weight: 600;
+    }
+    button.mistakes-btn {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--wrong-border);
+      color: #fca5a5;
+      display: none;
+    }
+
+    /* გაფრთხილების ბანერი */
+    .disclaimer-wrap {
+      max-width: 960px;
+      margin: 18px auto 0;
+      padding: 0 14px;
+    }
+    .disclaimer-box {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      color: var(--warn-text);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.12);
+    }
+    .disclaimer-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fbbf24;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .disclaimer-text {
+      font-size: 0.94rem;
+      line-height: 1.55;
+      margin: 0;
+    }
+    .start-btn {
+      align-self: flex-start;
+      background: #d97706;
+      border-color: #fbbf24;
+      color: #fff;
+      font-weight: 700;
+      padding: 9px 18px;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 18px auto;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    }
+    .q-meta {
+      font-size: 0.78rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+    }
+    .q-text {
+      font-size: 1.03rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+      color: #f8fafc;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .opt-btn {
+      text-align: left;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(11, 17, 32, 0.65);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .opt-letter {
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 24px;
+      font-size: 0.95rem;
+    }
+    .opt-content {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .opt-btn.correct {
+      background: var(--correct-bg) !important;
+      border-color: var(--correct-border) !important;
+      color: #bbf7d0;
+    }
+    .opt-btn.wrong {
+      background: var(--wrong-bg) !important;
+      border-color: var(--wrong-border) !important;
+      color: #fecaca;
+    }
+    .opt-btn:disabled { cursor: default; }
+
+    /* მათემატიკური ფორმულების სუფთა ტიპოგრაფია */
+    .math {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.13em;
+      letter-spacing: 0.3px;
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      color: #e0f2fe;
+      padding: 1px 5px;
+      background: rgba(56, 189, 248, 0.08);
+      border-radius: 5px;
+    }
+    .opt-btn .math {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+    }
+    .var { font-style: italic; }
+    .vec {
+      position: relative;
+      display: inline-block;
+      font-style: italic;
+      padding-top: 4px;
+    }
+    .vec::before {
+      content: "→";
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-style: normal;
+      font-size: 0.72em;
+      line-height: 1;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      font-size: 0.92em;
+      line-height: 1.15;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 4px 2px 4px;
+      display: block;
+      text-align: center;
+    }
+    .frac > span:last-child {
+      padding: 2px 4px 0 4px;
+      display: block;
+      text-align: center;
+    }
+    .sqrt {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+    }
+    .sqrt-sign {
+      font-size: 1.15em;
+      margin-right: 1px;
+    }
+    .sqrt-body {
+      border-top: 1.3px solid currentColor;
+      padding: 0 3px;
+      line-height: 1.15;
+    }
+    sub, sup {
+      font-size: 0.74em;
+      line-height: 0;
+    }
+    .footer-actions {
+      max-width: 960px;
+      margin: 24px auto 0;
+      padding: 0 14px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="top-row">
+        <h1>მათემატიკა — სავარჯიშო საგამოცდო ტესტი</h1>
+        <div class="stats">
+          <span class="badge" id="progressBadge">პასუხი: 0 / 30</span>
+          <span class="badge score" id="scoreBadge">ქულა: 0.0 / 15.0</span>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="mode30Btn" class="mode-btn active" onclick="setMode('30')">30 კითხვა (საგამოცდო)</button>
+        <button id="modeAllBtn" class="mode-btn" onclick="setMode('all')">ყველა კითხვა (45 ამოცანა)</button>
+        <select id="topicSelect" onchange="resetQuiz()">
+          <option value="all">ყველა თემა (1–45)</option>
+          <option value="geo_analyt">ანალიზური გეომეტრია (წრფე, ელიფსი, ჰიპერბოლა)</option>
+          <option value="vectors">ვექტორული ალგებრა</option>
+          <option value="planimetry">პლანიმეტრია და ფართობები</option>
+          <option value="trig_ident">ტრიგონომეტრია: იგივეობები და დაყვანა</option>
+          <option value="trig_func">ტრიგონომეტრიული ფუნქციები და რადიანები</option>
+          <option value="algebra">ალგებრა და პროპორციები</option>
+        </select>
+        <button class="primary" onclick="resetQuiz()">გადატვირთვა / არევა</button>
+        <button id="mistakesBtn" class="mistakes-btn" onclick="practiceMistakes()">შეცდომების გამეორება (0)</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="disclaimer-wrap" id="disclaimerWrap">
+    <div class="disclaimer-box">
+      <div class="disclaimer-title">⚠️ მნიშვნელოვანი გაფრთხილება ტესტის დაწყებამდე</div>
+      <p class="disclaimer-text">
+        გაითვალისწინეთ, რომ <strong>შესაძლოა ეს თემები და კონკრეტული ამოცანები არ მოგიწიოთ გამოცდაზე</strong> — ეს არის მხოლოდ <strong>მიახლოებული სავარჯიშო ტესტი</strong>, რომელიც შედგენილია საკონსპექტო ჩანაწერების მიხედვით გამოცდის ფორმატთან მისაახლოებლად.
+      </p>
+      <button class="start-btn" onclick="startTest()">გასაგებია, ტესტის დაწყება ↓</button>
+    </div>
+  </div>
+
+  <main id="quizContainer"></main>
+
+  <div class="footer-actions">
+    <button class="primary" onclick="resetQuiz(); window.scrollTo({top: 0, behavior: 'smooth'});">გადატვირთვა / ახალი ბილეთები</button>
+  </div>
+
+  <script>
+    const M = (html) => `<span class="math">${html}</span>`;
+    const V = (sym) => `<span class="vec">${sym}</span>`;
+    const I = (sym) => `<span class="var">${sym}</span>`;
+    const F = (num, den) => `<span class="frac"><span>${num}</span><span>${den}</span></span>`;
+    const R = (val) => `<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">${val}</span></span>`;
+
+    // 45 კითხვა რვეულის ზუსტი ნუმერაციისა და ჩანაწერების მიხედვით
+    const DB = [
+      // 1-5: წრფე და კოორდინატები
+      {
+        n: 1, t: "geo_analyt",
+        q: `გამოთვალეთ მანძილი ${M(`${I("A")}(2; −1)`)} და ${M(`${I("B")}(5; 3)`)} წერტილებს შორის:`,
+        o: ["5", "7", M(R("7")), "25"],
+        a: 0
+      },
+      {
+        n: 2, t: "geo_analyt",
+        q: `იპოვეთ იმ წრფის კუთხური კოეფიციენტი (${M(I("k"))}), რომელიც გადის ${M(`${I("A")}(1; 2)`)} და ${M(`${I("B")}(4; 8)`)} წერტილებზე:`,
+        o: [M(`${I("k")} = 2`), M(`${I("k")} = ${F("1", "2")}`), M(`${I("k")} = 6`), M(`${I("k")} = −2`)],
+        a: 0
+      },
+      {
+        n: 3, t: "geo_analyt",
+        q: `იპოვეთ ${M(`${I("AB")}`)} მონაკვეთის შუა წერტილის კოორდინატები, თუ ${M(`${I("A")}(−3; 7)`)} და ${M(`${I("B")}(5; −1)`)}:`,
+        o: [M("(1; 3)"), M("(4; 3)"), M("(2; 6)"), M("(−4; 4)")],
+        a: 0
+      },
+      {
+        n: 4, t: "geo_analyt",
+        q: `იპოვეთ ${M(`2${I("x")} + ${I("y")} − 7 = 0`)} და ${M(`${I("x")} − ${I("y")} − 2 = 0`)} წრფეების გადაკვეთის წერტილი:`,
+        o: [M("(3; 1)"), M("(1; 3)"), M("(2; 3)"), M("(4; −1)")],
+        a: 0
+      },
+      {
+        n: 5, t: "geo_analyt",
+        q: `განსაზღვრეთ ${M(I("m"))} პარამეტრის რა მნიშვნელობისთვის არიან ${M(`${I("y")} = 3${I("x")} − 4`)} და ${M(`${I("y")} = (${I("m")} − 1)${I("x")} + 2`)} წრფეები პარალელური:`,
+        o: [M(`${I("m")} = 4`), M(`${I("m")} = 3`), M(`${I("m")} = 2`), M(`${I("m")} = −2`)],
+        a: 0
+      },
+
+      // 6-11: ვექტორული ალგებრა
+      {
+        n: 6, t: "vectors",
+        q: `${M("λ")}-ს რა მნიშვნელობისათვის არიან მართობული ${M(`${V("a")} = {3; λ; −3}`)} და ${M(`${V("b")} = {2; −1; 1}`)} ვექტორები?`,
+        o: [M("λ = 3"), M("λ = −3"), M("λ = 9"), M("λ = 0")],
+        a: 0
+      },
+      {
+        n: 7, t: "vectors",
+        q: `იპოვეთ ${M(`${V("a")} = {1; 2; 0}`)} და ${M(`${V("b")} = {0; 3; 4}`)} ვექტორების ვექტორული ნამრავლი (${M(`${V("a")} × ${V("b")}`)}):`,
+        o: [M("{8; −4; 3}"), M("{8; 4; 3}"), M("{0; 6; 0}"), M("{−8; 4; −3}")],
+        a: 0
+      },
+      {
+        n: 8, t: "vectors",
+        q: `გამოთვალეთ ${M(`${V("a")} = {4; −2; 5}`)} და ${M(`${V("b")} = {3; 1; −2}`)} ვექტორების სკალარული ნამრავლი (${M(`${V("a")} · ${V("b")}`)}):`,
+        o: ["0", "20", "4", "−2"],
+        a: 0
+      },
+      {
+        n: 9, t: "vectors",
+        q: `მოცემულია ${M(`${V("a")} = {5; −3; 2}`)} და ${M(`${V("b")} = {−1; 4; 6}`)} ვექტორები. იპოვეთ ${M(`2${V("a")} + ${V("b")}`)} ვექტორის კოორდინატები:`,
+        o: [M("{9; −2; 10}"), M("{4; 1; 8}"), M("{11; −10; −2}"), M("{9; 2; 10}")],
+        a: 0
+      },
+      {
+        n: 10, t: "vectors",
+        q: `მოცემულია ${M(`${V("MN")} = (−1; 2; 2)`)} ვექტორი და ${M(`${I("N")}(3; −2; 4)`)} წერტილი. იპოვეთ ${M(I("M"))} წერტილის კოორდინატები:`,
+        o: [M(`${I("M")}(4; −4; 2)`), M(`${I("M")}(2; 0; 6)`), M(`${I("M")}(−4; 4; −2)`), M(`${I("M")}(4; 0; 2)`)],
+        a: 0
+      },
+      {
+        n: 11, t: "vectors",
+        q: `იპოვეთ ${M(`${V("a")} = {3; −2; ${R("3")}}`)} ვექტორის სიგრძე (მოდული):`,
+        o: ["4", "16", M(R("8")), M(R("10"))],
+        a: 0
+      },
+
+      // 12-18: პლანიმეტრია და ფართობები
+      {
+        n: 12, t: "planimetry",
+        q: `იპოვეთ კვადრატის ფართობი, თუ მისი პერიმეტრი ${M("24 სმ")}-ია:`,
+        o: [M("36 სმ<sup>2</sup>"), M("24 სმ<sup>2</sup>"), M("48 სმ<sup>2</sup>"), M("16 სმ<sup>2</sup>")],
+        a: 0
+      },
+      {
+        n: 13, t: "planimetry",
+        q: `იპოვეთ პარალელოგრამის ფართობი, თუ მისი გვერდებია ${M("4,4 სმ")} და ${M("5 სმ")}, ხოლო მათ შორის მდებარე კუთხეა ${M("30°")}:`,
+        o: [M("11 სმ<sup>2</sup>"), M("22 სმ<sup>2</sup>"), M("11" + R("3") + " სმ<sup>2</sup>"), M("9,4 სმ<sup>2</sup>")],
+        a: 0
+      },
+      {
+        n: 14, t: "planimetry",
+        q: `იპოვეთ მართკუთხედის ფართობი, თუ მისი ერთი გვერდი ${M("12 სმ")}-ის ტოლია, ხოლო დიაგონალი — ${M("13 სმ")}-ის:`,
+        o: [M("60 სმ<sup>2</sup>"), M("156 სმ<sup>2</sup>"), M("78 სმ<sup>2</sup>"), M("30 სმ<sup>2</sup>")],
+        a: 0
+      },
+      {
+        n: 15, t: "planimetry",
+        q: `იპოვეთ სამკუთხედის ფართობი, თუ ერთ-ერთი გვერდი ${M("24 სმ")}-ია, ხოლო მასზე დაშვებული სიმაღლე ამ გვერდის ${M(F("5", "12"))} ნაწილია:`,
+        o: [M("120 სმ<sup>2</sup>"), M("240 სმ<sup>2</sup>"), M("60 სმ<sup>2</sup>"), M("100 სმ<sup>2</sup>")],
+        a: 0
+      },
+      {
+        n: 16, t: "planimetry",
+        q: `იპოვეთ სამკუთხედის ფართობი, თუ ორი გვერდი შესაბამისად ${M(`8${R("2")} სმ`)} და ${M("5 სმ")}-ია, ხოლო მათ შორის მდებარე კუთხე ${M("45°")}-ია:`,
+        o: [M("20 სმ<sup>2</sup>"), M("40 სმ<sup>2</sup>"), M(`20${R("2")} სმ<sup>2</sup>`), M("10 სმ<sup>2</sup>")],
+        a: 0
+      },
+      {
+        n: 18, t: "planimetry",
+        q: `იპოვეთ რომბის ფართობი, თუ მისი გვერდი ${M("6 სმ")}-ია, ხოლო მახვილი კუთხე ${M("30°")}-ის ტოლია:`,
+        o: [M("18 სმ<sup>2</sup>"), M("36 სმ<sup>2</sup>"), M(`18${R("3")} სმ<sup>2</sup>`), M("9 სმ<sup>2</sup>")],
+        a: 0
+      },
+
+      // 17, 19-21: ტრიგონომეტრიული იგივეობები და მეოთხედები
+      {
+        n: 17, t: "trig_ident",
+        q: `მოცემულია ${M(`tg α = ${R("3")}`)}, სადაც ${M(`π < α < ${F("3π", "2")}`)}. იპოვეთ ${M("cos α")}:`,
+        o: [M(`−${F("1", "2")}`), M(F("1", "2")), M(`−${F(R("3"), "2")}`), M(F(R("3"), "2"))],
+        a: 0
+      },
+      {
+        n: 17.5, t: "trig_ident",
+        q: `მოცემულია ${M("sin α = −0,8")}, სადაც ${M("180° < α < 270°")}. იპოვეთ ${M("cos α")}:`,
+        o: ["−0,6", "0,6", "−0,2", "0,8"],
+        a: 0
+      },
+      {
+        n: 19, t: "trig_ident",
+        q: `მოცემულია ${M("cos α = 0,8")}, სადაც ${M("270° < α < 360°")}. იპოვეთ ${M("sin α")}:`,
+        o: ["−0,6", "0,6", "−0,8", "0,2"],
+        a: 0
+      },
+      {
+        n: 21, t: "trig_ident",
+        q: `მოცემულია ${M("cos α = 0,6")}, სადაც ${M("270° < α < 360°")}. იპოვეთ ${M("sin α")}:`,
+        o: ["−0,8", "0,8", "−0,4", "0,6"],
+        a: 0
+      },
+
+      // 22-30: დაყვანის ფორმულები და მნიშვნელობები
+      {
+        n: 22, t: "trig_ident",
+        q: `გამოსახულება ${M(`ctg(π + α) + tg(${F("3π", "2")} − α)`)} ტოლია:`,
+        o: [M("2 ctg α"), "0", M("−2 ctg α"), M("2 tg α")],
+        a: 0
+      },
+      {
+        n: 23, t: "trig_ident",
+        q: `გამოსახულება ${M(`tg(π − α) + ctg(${F("3π", "2")} − α)`)} ტოლია:`,
+        o: ["0", M("2 tg α"), M("−2 tg α"), M("2 ctg α")],
+        a: 0
+      },
+      {
+        n: 24, t: "trig_ident",
+        q: `გამოსახულება ${M(`sin(${F("π", "2")} + α) − cos(2π − α)`)} ტოლია:`,
+        o: ["0", M("2 cos α"), M("−2 cos α"), M("2 sin α")],
+        a: 0
+      },
+      {
+        n: 25, t: "trig_ident",
+        q: `გამოსახულება ${M(`sin(${F("3π", "2")} + α) − sin(${F("3π", "2")} − α)`)} ტოლია:`,
+        o: ["0", M("−2 cos α"), M("2 cos α"), M("−2 sin α")],
+        a: 0
+      },
+      {
+        n: 26, t: "trig_ident",
+        q: `გამოთვალეთ: ${M(`cos<sup>2</sup>${F("π", "4")} + sin<sup>2</sup>${F("π", "4")}`)}`,
+        o: ["1", "0", M(F("1", "2")), M(R("2"))],
+        a: 0
+      },
+      {
+        n: 27, t: "trig_ident",
+        q: `გამოთვალეთ: ${M(`cos<sup>2</sup>${F("π", "4")} + sin<sup>2</sup>${F("π", "6")}`)}`,
+        o: [M(F("3", "4")), "1", M(F("1", "2")), M(F("5", "4"))],
+        a: 0
+      },
+      {
+        n: 28, t: "trig_ident",
+        q: `გამოთვალეთ: ${M(`sin<sup>2</sup>${F("π", "4")} + cos<sup>2</sup>${F("π", "6")}`)}`,
+        o: [M(F("5", "4")), M(F("3", "4")), "1", M(F("1", "2"))],
+        a: 0
+      },
+      {
+        n: 29, t: "trig_ident",
+        q: `გამოთვალეთ: ${M(`cos<sup>2</sup>${F("π", "3")} + sin<sup>2</sup>${F("π", "6")}`)}`,
+        o: [M(F("1", "2")), "1", M(F("1", "4")), M(F("3", "2"))],
+        a: 0
+      },
+      {
+        n: 30, t: "trig_ident",
+        q: `გამოთვალეთ: ${M(`sin<sup>2</sup>${F("π", "3")} + cos<sup>2</sup>${F("π", "6")}`)}`,
+        o: [M(F("3", "2")), "1", M(F("1", "2")), M(F("3", "4"))],
+        a: 0
+      },
+
+      // 31-32: საკოორდინატო მეოთხედები
+      {
+        n: 31, t: "trig_ident",
+        q: `თუ ${M("sin α · tg α < 0")}, მაშინ რომელ მეოთხედ(ებ)ს შეიძლება ეკუთვნოდეს ${M("α")} კუთხე?`,
+        o: ["II ან III მეოთხედს", "I ან II მეოთხედს", "III ან IV მეოთხედს", "I ან IV მეოთხედს"],
+        a: 0
+      },
+      {
+        n: 31.5, t: "trig_ident",
+        q: `თუ ${M("sin α · tg α < 0")} და ამასთან ${M("cos α > 0")}, მაშინ რომელ მეოთხედს ეკუთვნის ${M("α")} კუთხე?`,
+        o: ["ასეთი კუთხე არ არსებობს (ცარიელი სიმრავლე)", "I მეოთხედს", "II მეოთხედს", "IV მეოთხედს"],
+        a: 0
+      },
+      {
+        n: 32, t: "trig_ident",
+        q: `თუ ${M("tg α · cos α < 0")}, რომელ მეოთხედ(ებ)ს ეკუთვნის ${M("α")} კუთხე?`,
+        o: ["III ან IV მეოთხედს", "I ან II მეოთხედს", "II ან III მეოთხედს", "I ან III მეოთხედს"],
+        a: 0
+      },
+
+      // 33-41: ტრიგონომეტრიული ფუნქციების მნიშვნელობათა/განსაზღვრის არეები და რადიანები
+      {
+        n: 33, t: "trig_func",
+        q: `რისი ტოლია ${M(`${I("y")} = tg 2${I("x")}`)} ფუნქციის მნიშვნელობათა სიმრავლე?`,
+        o: [M("(−∞; +∞)"), M("[−1; 1]"), M("[−2; 2]"), M("(0; +∞)")],
+        a: 0
+      },
+      {
+        n: 34, t: "trig_func",
+        q: `რისი ტოლია ${M(`${I("y")} = ctg 3${I("x")}`)} ფუნქციის მნიშვნელობათა სიმრავლე?`,
+        o: [M("(−∞; +∞)"), M("[−3; 3]"), M("[−1; 1]"), M("(−π; π)")],
+        a: 0
+      },
+      {
+        n: 35, t: "trig_func",
+        q: `რისი ტოლია ${M(`${I("y")} = 5 sin ${I("x")}`)} ფუნქციის მნიშვნელობათა სიმრავლე?`,
+        o: [M("[−5; 5]"), M("[−1; 1]"), M("(−∞; +∞)"), M("[0; 5]")],
+        a: 0
+      },
+      {
+        n: 36, t: "trig_func",
+        q: `რომელია ${M(`${I("y")} = tg ${I("x")}`)} ფუნქციის განსაზღვრის არე?`,
+        o: [M(`${I("x")} ≠ ${F("π", "2")} + π${I("k")}, &nbsp; ${I("k")} ∈ ℤ`), M(`${I("x")} ≠ π${I("k")}, &nbsp; ${I("k")} ∈ ℤ`), M(`${I("x")} ∈ (−∞; +∞)`), M(`${I("x")} ≠ 2π${I("k")}, &nbsp; ${I("k")} ∈ ℤ`)],
+        a: 0
+      },
+      {
+        n: 37, t: "trig_func",
+        q: `რომელია ${M(`${I("y")} = ctg ${I("x")}`)} ფუნქციის განსაზღვრის არე (განსხვავებით ${M("sin x")} და ${M("cos x")}-სგან, რომლებიც ყველგან განსაზღვრულია)?`,
+        o: [M(`${I("x")} ≠ π${I("k")}, &nbsp; ${I("k")} ∈ ℤ`), M(`${I("x")} ≠ ${F("π", "2")} + π${I("k")}, &nbsp; ${I("k")} ∈ ℤ`), M(`${I("x")} ∈ [−1; 1]`), M(`${I("x")} ≠ ${F("π", "2")} + 2π${I("k")}`)],
+        a: 0
+      },
+      {
+        n: 38, t: "trig_func",
+        q: `რისი ტოლია ${M(`${I("y")} = sin ${I("x")} − 6`)} ფუნქციის უმცირესი დადებითი პერიოდი?`,
+        o: [M("2π"), M("π"), M("6π"), M(F("π", "3"))],
+        a: 0
+      },
+      {
+        n: 39, t: "trig_func",
+        q: `მართკუთხა სამკუთხედის ერთ-ერთი მახვილი კუთხის კოსინუსი ${M("0,75")}-ის ტოლია, ჰიპოტენუზა კი ${M("8 სმ")}-ია. იპოვეთ უდიდესი კათეტი:`,
+        o: [M("6 სმ"), M("2" + R("7") + " სმ"), M("4 სმ"), M("10 სმ")],
+        a: 0
+      },
+      {
+        n: 40, t: "trig_func",
+        q: `გამოსახეთ რადიანებში: ${M("300°, &nbsp; 150°, &nbsp; 120°, &nbsp; 135°")}`,
+        o: [
+          M(`${F("5π", "3")}, &nbsp; ${F("5π", "6")}, &nbsp; ${F("2π", "3")}, &nbsp; ${F("3π", "4")} რად`),
+          M(`${F("5π", "6")}, &nbsp; ${F("5π", "3")}, &nbsp; ${F("3π", "4")}, &nbsp; ${F("2π", "3")} რად`),
+          M(`${F("4π", "3")}, &nbsp; ${F("5π", "6")}, &nbsp; ${F("2π", "3")}, &nbsp; ${F("3π", "4")} რად`),
+          M(`${F("5π", "3")}, &nbsp; ${F("2π", "3")}, &nbsp; ${F("5π", "6")}, &nbsp; ${F("π", "4")} რად`)
+        ],
+        a: 0
+      },
+      {
+        n: 41, t: "trig_func",
+        q: `რამდენი გრადუსია ${M(`${F("5π", "15")} რად`)}?`,
+        o: ["60°", "30°", "75°", "45°"],
+        a: 0
+      },
+
+      // 42-43: მეორე რიგის წირები (ჰიპერბოლა, ელიფსი)
+      {
+        n: 42, t: "geo_analyt",
+        q: `ჰიპერბოლის ექსცენტრისიტეტია ${M(`${I("e")} = ${F("13", "5")}`)}, ხოლო ნამდვილი ღერძია ${M("10")}. დაადგინეთ წარმოსახვითი ღერძის სიგრძე (${M(`2${I("b")}`)}):`,
+        o: ["24", "12", "13", "26"],
+        a: 0
+      },
+      {
+        n: 43, t: "geo_analyt",
+        q: `ნამდვილი ნახევარღერძი ${M(`${I("a")} = 3`)}, ხოლო წარმოსახვითი ნახევარღერძი ${M(`${I("b")} = 4`)}. დაადგინეთ წარმოსახვითი ღერძის სიგრძე და ფოკუსური მანძილი (ჰიპერბოლისთვის):`,
+        o: ["წარმ. ღერძი = 8, ფოკ. მანძილი = 10", "წარმ. ღერძი = 4, ფოკ. მანძილი = 5", "წარმ. ღერძი = 6, ფოკ. მანძილი = 8", "წარმ. ღერძი = 8, ფოკ. მანძილი = 2" + R("7")],
+        a: 0
+      },
+      {
+        n: 43.5, t: "geo_analyt",
+        q: `ელიფსის ნახევარღერძებია ${M(`${I("a")} = 4`)} და ${M(`${I("b")} = 3`)}. იპოვეთ ელიფსის ექსცენტრისიტეტი (${M(I("e"))}):`,
+        o: [M(F(R("7"), "4")), M(F("3", "4")), M(F("5", "4")), M(F(R("7"), "3"))],
+        a: 0
+      },
+
+      // 44-45: პროპორცია და წრფის ზოგადი განტოლება
+      {
+        n: 44, t: "algebra",
+        q: `იპოვეთ ${M(`4 : 5 = 3 : ${I("x")}`)} პროპორციის უცნობი წევრი (${M(I("x"))}):`,
+        o: [M(`${I("x")} = ${F("15", "4")} = 3,75`), M(`${I("x")} = ${F("4", "15")}`), M(`${I("x")} = ${F("12", "5")}`), M(`${I("x")} = ${F("20", "3")}`)],
+        a: 0
+      },
+      {
+        n: 45, t: "geo_analyt",
+        q: `დაწერეთ ${M(`${I("A")}(2; 5)`)} და ${M(`${I("B")}(−4; 8)`)} წერტილებზე გამავალი წრფის ზოგადი განტოლება:`,
+        o: [M(`${I("x")} + 2${I("y")} − 12 = 0`), M(`${I("x")} − 2${I("y")} + 8 = 0`), M(`2${I("x")} + ${I("y")} − 9 = 0`), M(`${I("x")} + 2${I("y")} + 12 = 0`)],
+        a: 0
+      }
+    ];
+
+    const LETTERS = ["ა)", "ბ)", "გ)", "დ)"];
+    let currentMode = "30";
+    let activeQuestions = [];
+    let wrongPool = [];
+    let answeredCount = 0;
+    let correctCount = 0;
+
+    function startTest() {
+      const mainEl = document.getElementById("quizContainer");
+      mainEl.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById("mode30Btn").classList.toggle("active", mode === "30");
+      document.getElementById("modeAllBtn").classList.toggle("active", mode === "all");
+      resetQuiz();
+    }
+
+    function updateHeader() {
+      const total = activeQuestions.length;
+      const score = (correctCount * 0.5).toFixed(1);
+      const maxScore = (total * 0.5).toFixed(1);
+      document.getElementById("progressBadge").textContent = `პასუხი: ${answeredCount} / ${total}`;
+      document.getElementById("scoreBadge").textContent = `ქულა: ${score} / ${maxScore}`;
+      const mBtn = document.getElementById("mistakesBtn");
+      if (wrongPool.length > 0) {
+        mBtn.style.display = "inline-block";
+        mBtn.textContent = `შეცდომების გამეორება (${wrongPool.length})`;
+      } else {
+        mBtn.style.display = "none";
+      }
+    }
+
+    function renderQuestions(list) {
+      activeQuestions = list;
+      answeredCount = 0;
+      correctCount = 0;
+      const container = document.getElementById("quizContainer");
+      container.innerHTML = "";
+
+      list.forEach((item, idx) => {
+        const mappedOptions = item.o.map((html, i) => ({ html, isCorrect: i === item.a }));
+        const shuffledOptions = shuffle(mappedOptions);
+
+        const card = document.createElement("div");
+        card.className = "q-card";
+
+        const meta = document.createElement("div");
+        meta.className = "q-meta";
+        meta.innerHTML = `<span>კითხვა #${idx + 1} (ჩანაწერი №${Math.floor(item.n)})</span><span>0.5 ქულა</span>`;
+        card.appendChild(meta);
+
+        const qText = document.createElement("div");
+        qText.className = "q-text";
+        qText.innerHTML = item.q;
+        card.appendChild(qText);
+
+        const optBox = document.createElement("div");
+        optBox.className = "options";
+
+        shuffledOptions.forEach((opt, oIdx) => {
+          const btn = document.createElement("button");
+          btn.className = "opt-btn";
+          btn.innerHTML = `<span class="opt-letter">${LETTERS[oIdx]}</span><span class="opt-content">${opt.html}</span>`;
+          btn.onclick = () => {
+            const allBtns = optBox.querySelectorAll(".opt-btn");
+            allBtns.forEach(b => b.disabled = true);
+            answeredCount++;
+
+            if (opt.isCorrect) {
+              btn.classList.add("correct");
+              correctCount++;
+              wrongPool = wrongPool.filter(w => w !== item);
+            } else {
+              btn.classList.add("wrong");
+              allBtns.forEach((b, bIdx) => {
+                if (shuffledOptions[bIdx].isCorrect) b.classList.add("correct");
+              });
+              if (!wrongPool.includes(item)) wrongPool.push(item);
+            }
+            updateHeader();
+          };
+          optBox.appendChild(btn);
+        });
+
+        card.appendChild(optBox);
+        container.appendChild(card);
+      });
+
+      updateHeader();
+    }
+
+    function resetQuiz() {
+      const topic = document.getElementById("topicSelect").value;
+      const filtered = topic === "all" ? DB : DB.filter(q => q.t === topic);
+      const shuffled = shuffle(filtered);
+      const selected = currentMode === "30" ? shuffled.slice(0, 30) : shuffled;
+      renderQuestions(selected);
+    }
+
+    function practiceMistakes() {
+      if (wrongPool.length === 0) return;
+      renderQuestions(shuffle(wrongPool));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    resetQuiz();
+  </script>
+</body>
+</html>
